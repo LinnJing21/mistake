@@ -20,3 +20,19 @@ class Config:
     TIME_WEIGHT = 0.3
     TYPE_WEIGHT = 0.3
     MATCH_THRESHOLD = 0.7
+
+class ProductionConfig(Config):
+    """生产环境配置"""
+    DEBUG = False
+    SECRET_KEY = os.environ.get('SECRET_KEY')
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///lost_found.db'
+    
+class DevelopmentConfig(Config):
+    """开发环境配置"""
+    DEBUG = True
+
+config = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+    'default': DevelopmentConfig
+}

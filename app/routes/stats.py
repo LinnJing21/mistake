@@ -33,8 +33,17 @@ def stats_dashboard():
     }
     
     # 计算认领成功率
+    # 审核通过率 = (approved + completed) / 已完结总数（approved/completed/rejected都算已完结）
+    # 认领成功率 = completed / 总claim数（只有真正完成领取的才算成功）
+    finished_claims = Claim.query.filter(Claim.status.in_(['approved', 'completed', 'rejected'])).count()
+    approved_and_completed = stats['approved_claims'] + stats['completed_claims']
+    if finished_claims > 0:
+        stats['approval_rate'] = round(approved_and_completed / finished_claims * 100, 2)  # 审核通过率
+    else:
+        stats['approval_rate'] = 0
+    
     if stats['total_claims'] > 0:
-        stats['success_rate'] = round(stats['completed_claims'] / stats['total_claims'] * 100, 2)
+        stats['success_rate'] = round(stats['completed_claims'] / stats['total_claims'] * 100, 2)  # 认领成功率（completed/总数）
     else:
         stats['success_rate'] = 0
     

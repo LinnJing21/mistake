@@ -13,7 +13,7 @@ def calculate_claim_risk(claim, item):
         risk_factors.append('特征描述与物品不符')
     
     # 2. 用户历史成功率 (权重25)
-    history_score = evaluate_user_history(claim.claimant_id)
+    history_score = evaluate_user_history(claim.claimant_id, exclude_claim_id=claim.id)
     risk_score += (1 - history_score) * 25
     if history_score < 0.3:
         risk_factors.append('用户历史认领成功率低')
@@ -91,9 +91,20 @@ def evaluate_feature_match(claim, item):
     
     return match_count / total_checks
 
-def evaluate_user_history(user_id):
-    """评估用户历史认领成功率"""
-    claims = Claim.query.filter_by(claimant_id=user_id).all()
+def evaluate_user_history(user_id, exclude_claim_id=None):
+    """评估用户历史认领成功率
+    
+    只统计有明确结果的记录（approved/completed/rejected），
+    pending状态的记录不计入分母。
+    """
+    query = Claim.query.filter_by(claimant_id=user_id)
+    if exclude_claim_id:
+        query = query.filter(Claim.id != exclude_claim_id)
+    
+    # 只统计已完结的记录（pending不算）
+    finished_statuses = ['approved', 'completed', 'rejected']
+    claims = query.filter(Claim.status.in_(finished_statuses)).all()
+    
     if not claims:
         return 0.5  # 新用户默认中等
     
