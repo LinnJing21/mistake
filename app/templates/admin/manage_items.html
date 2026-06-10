@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}物品管理 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>物品管理</h2>
+        
+        <div style="margin-bottom: 1rem;">
+            <a href="{{ url_for('admin.manage_items', status='all') }}" class="btn {% if status == 'all' %}btn-primary{% endif %}">全部</a>
+            <a href="{{ url_for('admin.manage_items', status='pending') }}" class="btn {% if status == 'pending' %}btn-primary{% endif %}">待审核</a>
+            <a href="{{ url_for('admin.manage_items', status='found') }}" class="btn {% if status == 'found' %}btn-primary{% endif %}">已捡拾</a>
+            <a href="{{ url_for('admin.manage_items', status='lost') }}" class="btn {% if status == 'lost' %}btn-primary{% endif %}">已丢失</a>
+            <a href="{{ url_for('admin.manage_items', status='returned') }}" class="btn {% if status == 'returned' %}btn-primary{% endif %}">已归还</a>
+        </div>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>物品编号</th>
+                    <th>类型</th>
+                    <th>描述</th>
+                    <th>地点</th>
+                    <th>时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>{{ item.item_code }}</td>
+                        <td>{{ item.item_type }}</td>
+                        <td>{{ item.description }}</td>
+                        <td>{{ item.location }}</td>
+                        <td>{{ item.found_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><span class="status-{{ item.status }}">{{ item.status }}</span></td>
+                        <td>
+                            <a href="{{ url_for('items.item_detail', item_id=item.id) }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">查看</a>
+                            {% if item.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('admin.approve_item', item_id=item.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-success" style="padding: 0.25rem 0.5rem;">通过</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.reject_item', item_id=item.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem;">拒绝</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}数据统计 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <h2>数据统计dashboard</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2rem;">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: bold; color: #3498db;">{{ stats.total_items }}</div>
+            <div style="color: #666; margin-top: 0.5rem;">物品总数</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: bold; color: #2ecc71;">{{ stats.returned_items }}</div>
+            <div style="color: #666; margin-top: 0.5rem;">已归还</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: bold; color: #f39c12;">{{ stats.total_claims }}</div>
+            <div style="color: #666; margin-top: 0.5rem;">认领总数</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: bold; color: #9b59b6;">{{ stats.success_rate }}%</div>
+            <div style="color: #666; margin-top: 0.5rem;">认领成功率</div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2rem;">
+        <div class="card">
+            <h3>热点区域分布</h3>
+            {% if location_stats %}
+                <table class="table">
+                    <thead>
+                        <tr><th>地点</th><th>数量</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for loc in location_stats %}
+                            <tr><td>{{ loc.location }}</td><td>{{ loc.count }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+        
+        <div class="card">
+            <h3>物品类型分布</h3>
+            {% if type_stats %}
+                <table class="table">
+                    <thead>
+                        <tr><th>类型</th><th>数量</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for t in type_stats %}
+                            <tr><td>{{ t.type }}</td><td>{{ t.count }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="card" style="margin-top: 2rem;">
+        <h3>月度趋势</h3>
+        {% if monthly_data %}
+            <table class="table">
+                <thead>
+                    <tr><th>月份</th><th>捡拾物品</th><th>丢失物品</th></tr>
+                </thead>
+                <tbody>
+                    {% for data in monthly_data %}
+                        <tr><td>{{ data.month }}</td><td>{{ data.found }}</td><td>{{ data.lost }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

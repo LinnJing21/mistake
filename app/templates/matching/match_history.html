@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}匹配历史 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>匹配历史记录</h2>
+        
+        {% if matches %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>捡拾物品</th>
+                        <th>失物信息</th>
+                        <th>匹配度</th>
+                        <th>匹配时间</th>
+                        <th>是否通知</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for match in matches %}
+                        <tr>
+                            <td><a href="{{ url_for('items.item_detail', item_id=match.found_item.id) }}">{{ match.found_item.item_code }}</a></td>
+                            <td><a href="{{ url_for('items.item_detail', item_id=match.lost_item.id) }}">{{ match.lost_item.item_code }}</a></td>
+                            <td>{{ (match.score * 100):.0f }}%</td>
+                            <td>{{ match.matched_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ '是' if match.is_notified else '否' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="text-align: center; padding: 2rem;">暂无匹配记录</p>
+        {% endif %}
+    </div>
+{% endblock %}

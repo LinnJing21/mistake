@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}申请认领 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div class="card">
+            <h2>申请认领</h2>
+            <div style="margin-bottom: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 4px;">
+                <p><strong>物品类型：</strong>{{ item.item_type }}</p>
+                <p><strong>捡拾地点：</strong>{{ item.location }}</p>
+                <p><strong>捡拾时间：</strong>{{ item.found_time.strftime('%Y-%m-%d %H:%M') }}</p>
+            </div>
+            
+            <form method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>物品颜色 <span style="color: red;">*</span></label>
+                    <input type="text" name="item_color" placeholder="请描述物品的颜色" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>物品品牌</label>
+                    <input type="text" name="item_brand" placeholder="如知道品牌请填写">
+                </div>
+                
+                <div class="form-group">
+                    <label>物品特殊特征 <span style="color: red;">*</span></label>
+                    <textarea name="item_features" placeholder="请描述物品的特殊特征，如：划痕、贴纸、刻字、内含物品等" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>补充说明</label>
+                    <textarea name="verification_info" placeholder="其他有助于证明您是物品所有者的信息" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>凭证照片（购买凭证、发票、物品照片等）</label>
+                    <input type="file" name="proof_photo" accept="image/*">
+                    <small style="color: #666;">提供凭证可提高认领成功率</small>
+                </div>
+                
+                <div style="padding: 1rem; background: #fff3cd; border-radius: 4px; margin-bottom: 1rem;">
+                    <strong>提示：</strong>请如实填写物品信息，系统会进行特征比对。提供虚假信息可能导致认领失败。
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">提交认领申请</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

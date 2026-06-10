@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}智能匹配结果 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>智能匹配结果</h2>
+        
+        {% if matches %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>捡拾物品</th>
+                        <th>失物信息</th>
+                        <th>匹配度</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for match in matches %}
+                        <tr>
+                            <td><a href="{{ url_for('items.item_detail', item_id=match.found_item.id) }}">{{ match.found_item.item_code }} - {{ match.found_item.item_type }}</a></td>
+                            <td><a href="{{ url_for('items.item_detail', item_id=match.lost_item.id) }}">{{ match.lost_item.item_code }} - {{ match.lost_item.item_type }}</a></td>
+                            <td>{{ (match.score * 100):.0f }}%</td>
+                            <td><a href="{{ url_for('claims.claim_item', item_id=match.found_item.id) }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">申请认领</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="text-align: center; padding: 2rem;">未找到匹配项</p>
+        {% endif %}
+        
+        <a href="{{ url_for('matching.match_history') }}" class="btn btn-info" style="margin-top: 1rem;">查看匹配历史</a>
+    </div>
+{% endblock %}

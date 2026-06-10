@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}扫码查询 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div style="max-width: 400px; margin: 0 auto;">
+        <div class="card">
+            <h2>扫码查询</h2>
+            <form method="POST">
+                <div class="form-group">
+                    <label>选择扫码类型</label>
+                    <select name="scan_type" required>
+                        <option value="qrcode">二维码扫码</option>
+                        <option value="rfid">RFID刷卡</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>物品编号（二维码扫码时填写）</label>
+                    <input type="text" name="item_code" placeholder="扫描二维码获取的物品编号">
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%;">查询</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

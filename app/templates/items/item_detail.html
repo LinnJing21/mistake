@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}物品详情 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>物品详情</h2>
+        
+        <div style="margin-top: 1rem;">
+            <div style="display: flex; gap: 2rem;">
+                {% if item.photo_path %}
+                    <img src="/{{ item.photo_path }}" alt="物品照片" style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+                {% endif %}
+                <div>
+                    <p><strong>物品编号：</strong>{{ item.item_code }}</p>
+                    <p><strong>物品类型：</strong>{{ item.item_type }}</p>
+                    <p><strong>物品描述：</strong>{{ item.description }}</p>
+                    <p><strong>捡拾/丢失地点：</strong>{{ item.location }}</p>
+                    <p><strong>捡拾/丢失时间：</strong>{{ item.found_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                    <p><strong>状态：</strong><span class="status-{{ item.status }}">
+                        {% if item.status == 'pending' %}待审核{% elif item.status == 'found' %}已捡拾{% elif item.status == 'lost' %}已丢失{% elif item.status == 'claimed' %}已认领{% elif item.status == 'returned' %}已归还{% elif item.status == 'rejected' %}已拒绝{% endif %}
+                    </span></p>
+                    {% if item.rfid_tag %}
+                        <p><strong>RFID标签：</strong>{{ item.rfid_tag }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if item.photo_path %}
+                <img src="{{ url_for('items.get_qrcode', item_id=item.id) }}" alt="二维码" style="max-width: 150px; max-height: 150px; margin-top: 1rem;">
+            {% endif %}
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            {% if item.status == 'found' %}
+                <a href="{{ url_for('claims.claim_item', item_id=item.id) }}" class="btn btn-primary">申请认领</a>
+            {% endif %}
+            <a href="{{ url_for('items.index') }}" class="btn" style="background: #eee; margin-left: 1rem;">返回</a>
+        </div>
+    </div>
+{% endblock %}

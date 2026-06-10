@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}个人资料 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>个人资料</h2>
+        <div style="margin-top: 1rem;">
+            <p><strong>学号/工号：</strong>{{ user.user_id }}</p>
+            <p><strong>姓名：</strong>{{ user.name }}</p>
+            <p><strong>邮箱：</strong>{{ user.email }}</p>
+            <p><strong>角色：</strong>{% if user.is_admin() %}管理员{% elif user.is_staff() %}教职工{% else %}学生{% endif %}</p>
+            <p><strong>院系/部门：</strong>{{ user.department or '未填写' }}</p>
+            <p><strong>联系电话：</strong>{{ user.phone or '未填写' }}</p>
+            <p><strong>注册时间：</strong>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        </div>
+        <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-primary" style="margin-top: 1rem;">编辑资料</a>
+    </div>
+{% endblock %}

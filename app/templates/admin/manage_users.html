@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>用户管理</h2>
+        
+        <div style="margin-bottom: 1rem;">
+            <a href="{{ url_for('admin.manage_users', role='all') }}" class="btn {% if role == 'all' %}btn-primary{% endif %}">全部</a>
+            <a href="{{ url_for('admin.manage_users', role='student') }}" class="btn {% if role == 'student' %}btn-primary{% endif %}">学生</a>
+            <a href="{{ url_for('admin.manage_users', role='staff') }}" class="btn {% if role == 'staff' %}btn-primary{% endif %}">教职工</a>
+            <a href="{{ url_for('admin.manage_users', role='admin') }}" class="btn {% if role == 'admin' %}btn-primary{% endif %}">管理员</a>
+        </div>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>学号/工号</th>
+                    <th>姓名</th>
+                    <th>角色</th>
+                    <th>院系/部门</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.user_id }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{% if user.is_admin() %}管理员{% elif user.is_staff() %}教职工{% else %}学生{% endif %}</td>
+                        <td>{{ user.department or '-' }}</td>
+                        <td>{{ '启用' if user.is_active else '禁用' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=user.id) }}" style="display: inline;">
+                                <button type="submit" class="btn {% if user.is_active %}btn-warning{% else %}btn-success{% endif %}" style="padding: 0.25rem 0.5rem;">
+                                    {{ '禁用' if user.is_active else '启用' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

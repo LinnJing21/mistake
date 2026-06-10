@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}物品领取确认 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div class="card">
+            <h2>物品领取确认</h2>
+            
+            <div style="margin-bottom: 1.5rem; padding: 1rem; background: #d4edda; border-radius: 4px; border-left: 4px solid #28a745;">
+                <p><strong>认领状态：</strong>已通过审核</p>
+                <p><strong>审核时间：</strong>{{ claim.verified_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                {% if claim.admin_note %}
+                    <p><strong>审核备注：</strong>{{ claim.admin_note }}</p>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <h3>物品信息</h3>
+                <p><strong>物品编号：</strong>{{ claim.item.item_code }}</p>
+                <p><strong>物品类型：</strong>{{ claim.item.item_type }}</p>
+                <p><strong>物品描述：</strong>{{ claim.item.description }}</p>
+                <p><strong>捡拾地点：</strong>{{ claim.item.location }}</p>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <h3>领取人信息</h3>
+                <p><strong>领取人：</strong>{{ claim.claimant.name }}</p>
+                <p><strong>学号/工号：</strong>{{ claim.claimant.user_id }}</p>
+                <p><strong>联系电话：</strong>{{ claim.claimant.phone or '未填写' }}</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('claims.complete_claim', claim_id=claim.id) }}">
+                {% if claim.item.rfid_tag %}
+                    <input type="hidden" name="scan_type" value="rfid">
+                    <div class="form-group">
+                        <label>RFID验证 <span style="color: red;">*</span></label>
+                        <input type="text" name="scanned_rfid" placeholder="请扫描物品RFID标签" required>
+                        <small style="color: #666;">该物品已绑定RFID标签，必须扫描验证</small>
+                    </div>
+                {% else %}
+                    <input type="hidden" name="scan_type" value="none">
+                    <div style="padding: 1rem; background: #fff3cd; border-radius: 4px; margin-bottom: 1rem;">
+                        <strong>注意：</strong>该物品未绑定RFID标签，请管理员当面核对领取人身份后确认。
+                    </div>
+                {% endif %}
+                
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">确认领取</button>
+                    <a href="{{ url_for('admin.claim_history') }}" class="btn btn-secondary" style="flex: 1; text-align: center;">返回</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

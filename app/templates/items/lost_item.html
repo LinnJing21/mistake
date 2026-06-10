@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}寻物发布 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div class="card">
+            <h2>寻物发布</h2>
+            <form method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>物品类型</label>
+                    <select name="item_type" required>
+                        <option value="">请选择物品类型</option>
+                        <option value="手机">手机</option>
+                        <option value="钱包">钱包</option>
+                        <option value="证件">证件</option>
+                        <option value="钥匙">钥匙</option>
+                        <option value="书包">书包</option>
+                        <option value="电脑">电脑</option>
+                        <option value="耳机">耳机</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>物品描述</label>
+                    <textarea name="description" placeholder="请详细描述物品特征，便于他人识别" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>丢失地点</label>
+                    <input type="text" name="location" placeholder="例如：图书馆三楼、教学楼A座" required>
+                </div>
+                <div class="form-group">
+                    <label>丢失时间</label>
+                    <input type="datetime-local" name="found_time" required>
+                </div>
+                <div class="form-group">
+                    <label>物品照片</label>
+                    <input type="file" name="photo" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">发布寻物信息</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

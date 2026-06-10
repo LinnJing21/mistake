@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}管理后台 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <h2>管理后台</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2rem;">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: bold; color: #3498db;">{{ pending_items }}</div>
+            <div style="color: #666; margin-top: 0.5rem;">待审核物品</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: bold; color: #f39c12;">{{ pending_claims }}</div>
+            <div style="color: #666; margin-top: 0.5rem;">待审核认领</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: bold; color: #2ecc71;">{{ total_items }}</div>
+            <div style="color: #666; margin-top: 0.5rem;">物品总数</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 2rem; font-weight: bold; color: #9b59b6;">{{ total_claims }}</div>
+            <div style="color: #666; margin-top: 0.5rem;">认领总数</div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <div class="card">
+            <h3>快捷操作</h3>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <a href="{{ url_for('admin.manage_items') }}" class="btn btn-primary">物品管理</a>
+                <a href="{{ url_for('admin.pending_claims') }}" class="btn btn-warning">认领审核</a>
+                <a href="{{ url_for('admin.manage_users') }}" class="btn btn-info">用户管理</a>
+                <a href="{{ url_for('stats.stats_dashboard') }}" class="btn btn-success">数据统计</a>
+                <a href="{{ url_for('matching.run_matching') }}" class="btn btn-danger">智能匹配</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

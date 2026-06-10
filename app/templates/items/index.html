@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>捡拾物品</h2>
+        {% if items %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>物品编号</th>
+                        <th>类型</th>
+                        <th>描述</th>
+                        <th>捡拾地点</th>
+                        <th>捡拾时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.item_code }}</td>
+                            <td>{{ item.item_type }}</td>
+                            <td>{{ item.description }}</td>
+                            <td>{{ item.location }}</td>
+                            <td>{{ item.found_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><span class="status-{{ item.status }}">{{ item.status }}</span></td>
+                            <td><a href="{{ url_for('items.item_detail', item_id=item.id) }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">详情</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="text-align: center; padding: 2rem;">暂无捡拾物品信息</p>
+        {% endif %}
+    </div>
+    
+    <div class="card" style="margin-top: 2rem;">
+        <h2>寻物信息</h2>
+        {% if lost_items %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>物品编号</th>
+                        <th>类型</th>
+                        <th>描述</th>
+                        <th>丢失地点</th>
+                        <th>丢失时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in lost_items %}
+                        <tr>
+                            <td>{{ item.item_code }}</td>
+                            <td>{{ item.item_type }}</td>
+                            <td>{{ item.description }}</td>
+                            <td>{{ item.location }}</td>
+                            <td>{{ item.found_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><a href="{{ url_for('items.item_detail', item_id=item.id) }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">详情</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="text-align: center; padding: 2rem;">暂无寻物信息</p>
+        {% endif %}
+    </div>
+{% endblock %}

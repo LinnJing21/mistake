@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}认领记录 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>认领记录</h2>
+        
+        <div style="margin-bottom: 1rem;">
+            <a href="{{ url_for('admin.claim_history', status='all') }}" class="btn {% if status == 'all' %}btn-primary{% endif %}">全部</a>
+            <a href="{{ url_for('admin.claim_history', status='pending') }}" class="btn {% if status == 'pending' %}btn-primary{% endif %}">待审核</a>
+            <a href="{{ url_for('admin.claim_history', status='approved') }}" class="btn {% if status == 'approved' %}btn-primary{% endif %}">已通过</a>
+            <a href="{{ url_for('admin.claim_history', status='rejected') }}" class="btn {% if status == 'rejected' %}btn-primary{% endif %}">已拒绝</a>
+            <a href="{{ url_for('admin.claim_history', status='completed') }}" class="btn {% if status == 'completed' %}btn-primary{% endif %}">已完成</a>
+        </div>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>物品编号</th>
+                    <th>物品类型</th>
+                    <th>申请人</th>
+                    <th>申请时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for claim in claims %}
+                    <tr>
+                        <td>{{ claim.item.item_code }}</td>
+                        <td>{{ claim.item.item_type }}</td>
+                        <td>{{ claim.claimant.name }}</td>
+                        <td>{{ claim.claim_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><span class="status-{{ claim.status }}">
+                            {% if claim.status == 'pending' %}待审核{% elif claim.status == 'verified' %}已核验{% elif claim.status == 'approved' %}已通过{% elif claim.status == 'rejected' %}已拒绝{% elif claim.status == 'completed' %}已完成{% endif %}
+                        </span></td>
+                        <td>
+                            {% if claim.status == 'pending' %}
+                                <a href="{{ url_for('claims.verify_claim', claim_id=claim.id) }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">审核</a>
+                            {% elif claim.status == 'approved' %}
+                                <a href="{{ url_for('claims.pickup_item', claim_id=claim.id) }}" class="btn btn-success" style="padding: 0.25rem 0.5rem;">领取确认</a>
+                            {% elif claim.status == 'rejected' %}
+                                <a href="{{ url_for('claims.verify_claim', claim_id=claim.id) }}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">查看</a>
+                            {% elif claim.status == 'completed' %}
+                                <a href="{{ url_for('claims.verify_claim', claim_id=claim.id) }}" class="btn btn-info" style="padding: 0.25rem 0.5rem;">详情</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

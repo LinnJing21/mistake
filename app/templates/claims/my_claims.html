@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}我的认领 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>我的认领申请</h2>
+        {% if claims %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>物品编号</th>
+                        <th>物品类型</th>
+                        <th>申请时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in claims %}
+                        <tr>
+                            <td>{{ claim.item.item_code }}</td>
+                            <td>{{ claim.item.item_type }}</td>
+                            <td>{{ claim.claim_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td><span class="status-{{ claim.status }}">
+                                {% if claim.status == 'pending' %}待审核{% elif claim.status == 'verified' %}已核验{% elif claim.status == 'approved' %}已通过{% elif claim.status == 'rejected' %}已拒绝{% elif claim.status == 'completed' %}已完成{% endif %}
+                            </span></td>
+                            <td><a href="{{ url_for('items.item_detail', item_id=claim.item.id) }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">查看</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="text-align: center; padding: 2rem;">暂无认领申请</p>
+        {% endif %}
+    </div>
+{% endblock %}

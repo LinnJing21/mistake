@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}审核认领申请 - 校园失物招领系统{% endblock %}
+
+{% block content %}
+    <div style="max-width: 700px; margin: 0 auto;">
+        <div class="card">
+            <h2>审核认领申请</h2>
+            
+            <!-- 风险评分面板 -->
+            <div style="margin-bottom: 1.5rem; padding: 1rem; background: {% if claim.risk_level == 'high' %}#f8d7da{% elif claim.risk_level == 'medium' %}#fff3cd{% else %}#d4edda{% endif %}; border-radius: 4px; border-left: 4px solid {% if claim.risk_level == 'high' %}#dc3545{% elif claim.risk_level == 'medium' %}#ffc107{% else %}#28a745{% endif %};">
+                <h3 style="margin-top: 0;">风险评估</h3>
+                <p><strong>风险评分：</strong>{{ claim.risk_score }} / 100</p>
+                <p><strong>风险等级：</strong>
+                    {% if claim.risk_level == 'high' %}
+                        <span style="color: #dc3545; font-weight: bold;">高风险</span>
+                    {% elif claim.risk_level == 'medium' %}
+                        <span style="color: #ffc107; font-weight: bold;">中风险</span>
+                    {% else %}
+                        <span style="color: #28a745; font-weight: bold;">低风险</span>
+                    {% endif %}
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
+                    <div>特征匹配度: {{ claim_verification.feature_score }}%</div>
+                    <div>历史成功率: {{ claim_verification.history_score }}%</div>
+                    <div>频率评分: {{ claim_verification.frequency_score }}%</div>
+                    <div>凭证完整性: {{ claim_verification.proof_score }}%</div>
+                </div>
+                {% if claim_verification.risk_factors %}
+                    <div style="margin-top: 0.5rem;">
+                        <strong>风险因素：</strong>
+                        <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                            {% for factor in claim_verification.risk_factors %}
+                                <li>{{ factor }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <h3>物品信息</h3>
+                <p><strong>物品编号：</strong>{{ claim.item.item_code }}</p>
+                <p><strong>物品类型：</strong>{{ claim.item.item_type }}</p>
+                <p><strong>物品描述：</strong>{{ claim.item.description }}</p>
+                <p><strong>捡拾地点：</strong>{{ claim.item.location }}</p>
+                <p><strong>捡拾时间：</strong>{{ claim.item.found_time.strftime('%Y-%m-%d %H:%M') }}</p>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <h3>申请人信息</h3>
+                <p><strong>申请人：</strong>{{ claim.claimant.name }}</p>
+                <p><strong>学号/工号：</strong>{{ claim.claimant.user_id }}</p>
+                <p><strong>联系电话：</strong>{{ claim.claimant.phone or '未填写' }}</p>
+                <p><strong>申请时间：</strong>{{ claim.claim_time.strftime('%Y-%m-%d %H:%M') }}</p>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <h3>验证信息</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 0.5rem; font-weight: bold; width: 30%;">物品颜色</td>
+                        <td style="padding: 0.5rem;">{{ claim.item_color or '未填写' }}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 0.5rem; font-weight: bold;">物品品牌</td>
+                        <td style="padding: 0.5rem;">{{ claim.item_brand or '未填写' }}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 0.5rem; font-weight: bold;">特殊特征</td>
+                        <td style="padding: 0.5rem;">{{ claim.item_features or '未填写' }}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 0.5rem; font-weight: bold;">补充说明</td>
+                        <td style="padding: 0.5rem;">{{ claim.verification_info or '未填写' }}</td>
+                    </tr>
+                    {% if claim.proof_path %}
+                    <tr>
+                        <td style="padding: 0.5rem; font-weight: bold;">凭证照片</td>
+                        <td style="padding: 0.5rem;">
+                            <img src="/{{ claim.proof_path }}" alt="凭证照片" style="max-width: 200px; border-radius: 4px;">
+                        </td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+            
+            {% if claim.status == 'pending' %}
+            <form method="POST">
+                <div class="form-group">
+                    <label>审核备注（选填）</label>
+                    <textarea name="admin_note" placeholder="请输入审核备注信息" rows="3"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" name="action" value="approve" class="btn btn-success" style="flex: 1;">通过申请</button>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger" style="flex: 1;">拒绝申请</button>
+                </div>
+            </form>
+            {% elif claim.status == 'approved' %}
+            <div style="padding: 1rem; background: #d4edda; border-radius: 4px; text-align: center;">
+                <p><strong>该认领申请已通过审核</strong></p>
+                <p>请前往<a href="{{ url_for('claims.pickup_item', claim_id=claim.id) }}">领取确认页面</a>完成物品归还</p>
+            </div>
+            {% elif claim.status == 'rejected' %}
+            <div style="padding: 1rem; background: #f8d7da; border-radius: 4px; text-align: center;">
+                <p><strong>该认领申请已被拒绝</strong></p>
+                {% if claim.admin_note %}
+                    <p>原因：{{ claim.admin_note }}</p>
+                {% endif %}
+            </div>
+            {% elif claim.status == 'completed' %}
+            <div style="padding: 1rem; background: #d1ecf1; border-radius: 4px; text-align: center;">
+                <p><strong>该认领已完成</strong></p>
+                <p>领取时间：{{ claim.pickup_time.strftime('%Y-%m-%d %H:%M') }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
